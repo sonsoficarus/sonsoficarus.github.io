@@ -288,14 +288,22 @@ function startMic(){
     stream.getAudioTracks().forEach(function(tr){tr.onended=stopMic;});
     if(!rafId)rafId=requestAnimationFrame(loop);
   }).catch(function(err){
+    running=false;
+    cleanupAudio();
     if(err&&err.name==='NotAllowedError')hint.textContent='Microphone permission denied. Allow mic access in browser settings.';
     else if(err&&err.name==='NotFoundError')hint.textContent='No microphone found.';
     else hint.textContent=(err&&err.message)?err.message:'Microphone unavailable.';
   });
 }
+function cleanupAudio(){
+  if(micStream){micStream.getTracks().forEach(function(t){t.stop();});micStream=null;}
+  if(audioCtx){try{audioCtx.close();}catch(e){}audioCtx=null;}
+  analyser=null;
+  buf=null;
+}
 function stopMic(){
   running=false;
-  if(micStream){micStream.getTracks().forEach(function(t){t.stop();});micStream=null;}
+  cleanupAudio();
   micBtn.textContent='Enable microphone';
   micBtn.classList.remove('on');
   showIdle('Microphone off');
